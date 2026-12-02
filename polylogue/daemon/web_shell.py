@@ -181,6 +181,11 @@ html, body { height: 100%; background: var(--bg); color: var(--text);
 .conv-item .conv-meta .flag.tool { color: var(--role-tool); }
 .conv-item .conv-meta .flag.think { color: var(--role-thinking); }
 .conv-item .conv-meta .flag.mark { color: var(--warn); border: 1px solid var(--border); }
+.open-in-codex {
+  align-self: center; flex-shrink: 0; padding: 3px 6px; border: 1px solid var(--border);
+  border-radius: 4px; color: var(--accent); font-size: var(--small); text-decoration: none;
+}
+.open-in-codex:hover, .open-in-codex:focus-visible { border-color: var(--accent); }
 .provider-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 3px; flex-shrink: 0; }
 __SELECTION_CSS__
 .sidebar-state { padding: 16px 12px; color: var(--text-dim); font-size: var(--small); text-align: center; line-height: 1.6; }
@@ -1431,6 +1436,13 @@ function renderSidebarState(kind, msg) {
     + (icons[kind] || '') + '</div>' + esc(msg) + '</div>';
 }
 
+function renderCodexSearchLink(session) {
+  if (!state.query || session.origin !== 'codex-session') return '';
+  var id = String(session.id || '').match(/^(?:codex-session:)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
+  if (!id) return '';
+  return '<a class="open-in-codex" href="codex://threads/' + id[1] + '">Åbn i Codex</a>';
+}
+
 function renderSessions() {
   var el = document.getElementById('conv-list');
   var items = state.sessions;
@@ -1496,7 +1508,9 @@ function renderSessions() {
       + '<span>' + date + '</span>'
       + '<span>' + (c.message_count || 0) + ' msgs</span>'
       + flagsHtml + repoHtml
-      + '</div></div></div></div>';
+      + '</div></div>'
+      + renderCodexSearchLink(c)
+      + '</div></div>';
   }).join('');
   renderSelectionToolbar();
 }
